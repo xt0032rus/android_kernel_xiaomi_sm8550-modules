@@ -12,6 +12,7 @@
 #include "main.h"
 #include "qmi.h"
 #include "genl.h"
+#include "hwid.h"
 
 #define WLFW_SERVICE_INS_ID_V01		1
 #define WLFW_CLIENT_ID			0x4b4e454c
@@ -24,7 +25,7 @@
 #define BIN_BDF_FILE_NAME_GF		"bdwlang.bin"
 #define BIN_BDF_FILE_NAME_PREFIX	"bdwlan.b"
 #define BIN_BDF_FILE_NAME_GF_PREFIX	"bdwlang.b"
-#define REGDB_FILE_NAME			"regdb.bin"
+#define REGDB_FILE_NAME			"regdb_xiaomi.bin"
 #define HDS_FILE_NAME			"hds.bin"
 #define CHIP_ID_GF_MASK			0x10
 
@@ -699,6 +700,28 @@ static char *cnss_bdf_type_to_str(enum cnss_bdf_type bdf_type)
 	}
 }
 
+static void cnss_xiaomi_bdf_name(char *name, size_t size)
+{
+	static const char * const boards[] = {
+		[HARDWARE_PROJECT_M1] = "m1",
+		[HARDWARE_PROJECT_M2] = "m2",
+		[HARDWARE_PROJECT_M3] = "m3",
+		[HARDWARE_PROJECT_M11] = "m11",
+		[HARDWARE_PROJECT_M18] = "m18",
+		[HARDWARE_PROJECT_N11] = "n11",
+		[HARDWARE_PROJECT_N81A] = "n81a",
+	};
+	u32 project = get_hw_version_platform();
+
+	if (project >= ARRAY_SIZE(boards) || !boards[project]) {
+		strscpy(name, ELF_BDF_FILE_NAME, size);
+		return;
+	}
+
+	snprintf(name, size, "bd_%s%s.elf", boards[project],
+		 get_hw_country_version() == CountryGlobal ? "gl" : "");
+}
+
 static int cnss_get_bdf_file_name(struct cnss_plat_data *plat_priv,
 				  u32 bdf_type, char *filename,
 				  u32 filename_len)
@@ -714,8 +737,7 @@ static int cnss_get_bdf_file_name(struct cnss_plat_data *plat_priv,
 				snprintf(filename_tmp, filename_len,
 					 ELF_BDF_FILE_NAME_GF);
 			else
-				snprintf(filename_tmp, filename_len,
-					 ELF_BDF_FILE_NAME);
+				cnss_xiaomi_bdf_name(filename_tmp, sizeof(filename_tmp));
 		} else if (plat_priv->board_info.board_id < 0xFF) {
 			if (plat_priv->chip_info.chip_id & CHIP_ID_GF_MASK)
 				snprintf(filename_tmp, filename_len,
