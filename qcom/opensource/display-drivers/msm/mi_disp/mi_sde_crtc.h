@@ -10,6 +10,8 @@
 #include <drm/drm_crtc.h>
 
 void mi_sde_crtc_check_layer_flags(struct drm_crtc *crtc);
+void mi_sde_crtc_frame_commit_notify(struct drm_crtc *crtc);
+void mi_sde_crtc_frame_commit_deinit(void);
 
 #endif /* _MI_SDE_CRTC_H_ */
 

@@ -262,6 +262,7 @@ enum disp_event_type {
 	MI_DISP_EVENT_PANEL_EVENT = 10,
 	MI_DISP_EVENT_DDIC_RESOLUTION = 11,
 	MI_DISP_EVENT_FLAT_MODE = 12,
+	MI_DISP_EVENT_FRAME_COMMIT = 13,
 	MI_DISP_EVENT_MAX,
 };
 
@@ -418,6 +419,8 @@ static inline const char *get_disp_event_type_name(__u32 event_type)
 		return "ddic_resolution";
 	case MI_DISP_EVENT_FLAT_MODE:
 		return "flat_mode";
+	case MI_DISP_EVENT_FRAME_COMMIT:
+		return "frame_commit";
 	default:
 		return "Unknown";
 	}
@@ -680,6 +683,8 @@ static inline const char *getDispEventTypeName(__u32 event_type)
 		return "ddic_resolution";
 	case MI_DISP_EVENT_FLAT_MODE:
 		return "flat_mode";
+	case MI_DISP_EVENT_FRAME_COMMIT:
+		return "frame_commit";
 	default:
 		return "Unknown";
 	}

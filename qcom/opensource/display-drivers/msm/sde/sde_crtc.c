@@ -4781,6 +4781,8 @@ void sde_crtc_commit_kickoff(struct drm_crtc *crtc,
 		spin_unlock_irqrestore(&dev->event_lock, flags);
 	}
 
+	mi_sde_crtc_frame_commit_notify(crtc);
+
 	SDE_ATRACE_END("crtc_commit");
 }
 

@@ -34,6 +34,7 @@
 #include "mi_disp_procfs.h"
 #include "mi_disp_debugfs.h"
 #include "mi_disp_log.h"
+#include "mi_sde_crtc.h"
 
 struct disp_feature *g_disp_feature = NULL;
 
@@ -245,6 +246,29 @@ int mi_disp_feature_detach_display(void *display, int disp_id, int intf_type)
 	return ret;
 }
 
+/* disp_feature clients registered for MI_DISP_EVENT_FRAME_COMMIT, per display and in total */
+static atomic_t frame_commit_listeners[MI_DISP_MAX];
+static atomic_t frame_commit_listeners_any;
+
+void mi_disp_feature_frame_listener_update(int disp_id, int delta)
+{
+	if (!is_support_disp_id(disp_id))
+		return;
+	atomic_add(delta, &frame_commit_listeners[disp_id]);
+	atomic_add(delta, &frame_commit_listeners_any);
+}
+
+bool mi_disp_feature_has_frame_listener(int disp_id)
+{
+	return is_support_disp_id(disp_id) &&
+		atomic_read(&frame_commit_listeners[disp_id]) > 0;
+}
+
+bool mi_disp_feature_has_any_frame_listener(void)
+{
+	return atomic_read(&frame_commit_listeners_any) > 0;
+}
+
 void mi_disp_feature_event_notify(struct disp_event *event, u8 *payload)
 {
 	struct disp_feature *df = mi_get_disp_feature();
@@ -424,6 +448,7 @@ void mi_disp_feature_deinit(void)
 {
 	if (!g_disp_feature)
 		return;
+	mi_sde_crtc_frame_commit_deinit();
 	device_destroy(g_disp_feature->class, g_disp_feature->dev_id);
 	mi_disp_cdev_unregister(g_disp_feature->cdev);
 	kfree(g_disp_feature);

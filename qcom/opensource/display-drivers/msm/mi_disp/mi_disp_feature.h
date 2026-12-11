@@ -157,6 +157,9 @@ void mi_disp_feature_event_notify(struct disp_event *event, u8 *payload);
 int mi_disp_feature_event_notify_by_type(int disp_id, u32 type, u32 len, u64 val);
 void mi_disp_feature_sysfs_notify(int disp_id, int sysfs_node);
 struct disp_feature *mi_get_disp_feature(void);
+void mi_disp_feature_frame_listener_update(int disp_id, int delta);
+bool mi_disp_feature_has_frame_listener(int disp_id);
+bool mi_disp_feature_has_any_frame_listener(void);
 
 int mi_disp_feature_init(void);
 void mi_disp_feature_deinit(void);
@@ -168,6 +171,9 @@ void mi_disp_feature_event_notify(struct disp_event *event, u8 *payload) { retur
 int mi_disp_feature_event_notify_by_type(int disp_id, u32 type, u32 len, u64 val) { return 0; }
 void mi_disp_feature_sysfs_notify(int disp_id, int sysfs_node) {}
 struct disp_feature *mi_get_disp_feature(void) { return NULL; }
+static inline void mi_disp_feature_frame_listener_update(int disp_id, int delta) {}
+static inline bool mi_disp_feature_has_frame_listener(int disp_id) { return false; }
+static inline bool mi_disp_feature_has_any_frame_listener(void) { return false; }
 
 static inline int mi_disp_feature_init(void) { return 0; }
 static inline void mi_disp_feature_deinit(void) {}

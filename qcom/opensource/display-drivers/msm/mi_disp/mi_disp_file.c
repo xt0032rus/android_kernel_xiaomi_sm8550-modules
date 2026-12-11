@@ -64,6 +64,12 @@ int mi_disp_release(struct inode *inode, struct file *filp)
 	struct disp_feature *df = client->df;
 	struct disp_pending_event *e, *et;
 	unsigned long flags;
+	int i;
+
+	for (i = 0; i < MI_DISP_MAX; i++) {
+		if (test_bit(MI_DISP_EVENT_FRAME_COMMIT, client->disp[i].evbit))
+			mi_disp_feature_frame_listener_update(i, -1);
+	}
 
 	spin_lock_irqsave(&df->client_spinlock, flags);
 
@@ -748,6 +754,8 @@ static int mi_disp_ioctl_register_event(struct disp_feature_client *client,
 					get_disp_id_name(disp_id), get_disp_event_type_name(type));
 			} else {
 				set_bit(type, client->disp[disp_id].evbit);
+				if (type == MI_DISP_EVENT_FRAME_COMMIT)
+					mi_disp_feature_frame_listener_update(disp_id, 1);
 				DISP_INFO("%s display %s event register\n",
 					get_disp_id_name(disp_id), get_disp_event_type_name(type));
 			}
@@ -781,6 +789,8 @@ static int mi_disp_ioctl_deregister_event(struct disp_feature_client *client,
 		if (is_support_disp_event_type(type)) {
 			if (test_bit(type, client->disp[disp_id].evbit)) {
 				clear_bit(type, client->disp[disp_id].evbit);
+				if (type == MI_DISP_EVENT_FRAME_COMMIT)
+					mi_disp_feature_frame_listener_update(disp_id, -1);
 				DISP_INFO("%s display %s event deregister\n",
 					get_disp_id_name(disp_id), get_disp_event_type_name(type));
 			} else {
