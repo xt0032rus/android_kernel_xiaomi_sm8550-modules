@@ -1509,6 +1509,34 @@ int mi_dsi_panel_set_doze_brightness(struct dsi_panel *panel,
 		mi_cfg->doze_brightness = doze_brightness;
 		DISP_TIME_INFO("[%s] set doze brightness to %s\n",
 			panel->type, get_doze_brightness_name(doze_brightness));
+#ifndef MI_DISP_LAYERS_SUPPORTED
+		/*
+		 * The light sensor algorithm subtracts the panel's own light
+		 * using the brightness it gets through MI_DISP_EVENT_BACKLIGHT.
+		 * Stock writes the AOD brightness as a backlight level, which
+		 * reports it. Here nothing writes a backlight level in AOD, so
+		 * the algorithm keeps the last screen-on value, reads the
+		 * panel's AOD light as ambient light and holds AOD at the high
+		 * level. Report the level the panel switched to. Leaving AOD,
+		 * the framework's backlight write reports the restored level.
+		 */
+		if ((doze_brightness == DOZE_BRIGHTNESS_HBM ||
+		     doze_brightness == DOZE_BRIGHTNESS_LBM) &&
+		    panel->bl_config.bl_max_level) {
+			u32 doze_bl = doze_brightness == DOZE_BRIGHTNESS_HBM ?
+				mi_cfg->doze_hbm_dbv_level :
+				mi_cfg->doze_lbm_dbv_level;
+			u32 brightness = mult_frac(doze_bl,
+				panel->bl_config.brightness_max_level,
+				panel->bl_config.bl_max_level);
+
+			if (brightness)
+				mi_disp_feature_event_notify_by_type(
+					mi_get_disp_id(panel->type),
+					MI_DISP_EVENT_BACKLIGHT,
+					sizeof(brightness), brightness);
+		}
+#endif
 	} else {
 		DISP_INFO("[%s] %s has been set, skip\n", panel->type,
 			get_doze_brightness_name(doze_brightness));
